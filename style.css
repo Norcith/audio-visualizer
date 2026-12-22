@@ -1,0 +1,18 @@
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    padding: 16px;
+    background-color: brown;
+    color: white;
+    font-size: x-large;
+}
+
+input {
+    background-color: wheat;
+    color:black;
+    padding: 12px;
+    border-radius: 16px;
+}
+
+audio {
+    margin:32px 0px;
+}
