@@ -2,11 +2,15 @@ const file = document.getElementById("file"); // file uploader
 const audio = document.getElementById("audio"); // you play audio through this
 const canvas = document.getElementById("canvas"); // the tag we draw our visualizer to
 const ctx = canvas.getContext("2d"); // allows us to draw to the canvas
+const colorCanvas = document.getElementById("color"); // the tag we draw our visualizer to
+const colctx = colorCanvas.getContext("2d"); // allows us to draw to the canvas
 
 let audioCtx; // lets us interact with the browser's audio
 let analyzer; // the audio analyzer!
 let data; // frequency data
 let rotation = 0;
+let songColor;
+let songColorArray = [];
 
 
 file.addEventListener("change", () => {
@@ -25,7 +29,7 @@ audio.addEventListener("play", () => {
         analyzer.connect(audioCtx.destination); // send to your speakers
 
         analyzer.fftSize = 128; // scary fast fourier transform, the math that lets this happen
-        analyzer.smoothingTimeConstant = 0.5;
+        analyzer.smoothingTimeConstant = 0.75;
         
         data = new Uint8Array(analyzer.frequencyBinCount); // array of frequencies!
         
@@ -37,6 +41,7 @@ audio.addEventListener("play", () => {
 
 
 function draw() {
+    let colors = [];
     rotation = rotation ? rotation - 0.01 : 360
     analyzer.getByteFrequencyData(data);
     
@@ -45,17 +50,25 @@ function draw() {
     const radius = canvas.width / data.length / 2;
 
     for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
-        const circumference = Math.PI * 2 / 256 * data[i] / 2
+        const circumference = Math.PI * 2 / 256 * data[i] /2 
         ctx.beginPath();
 
         ctx.arc(canvas.width/2, canvas.height/2, (data.length-i)*radius, circumference - rotation, circumference* -1 - rotation);
-    
-        ctx.strokeStyle = `hsl(${256-data[i]}, 90%, 60%)`;
+        newColor = 256-data[i];
+        colors.push(newColor);
+        ctx.strokeStyle = `hsl(${newColor}, 90%, 60%)`;
         ctx.lineWidth = canvas.width/2/data.length;
 
         ctx.stroke();
 
     }
+    const thisAverage = colors.reduce((sum, num) => sum + num, 0) / colors.length;
+    songColorArray.push(thisAverage);
+    songColor = songColorArray.reduce((sum, num) => sum + num, 0) / songColorArray.length;
+    
+    colctx.fillStyle = `hsl(${songColor}, 90%, 60%)`;
+    colctx.fillRect(0, 0, canvas.width, canvas.height);
+
     requestAnimationFrame(draw);
 }
 
