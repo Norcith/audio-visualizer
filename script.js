@@ -6,6 +6,8 @@ const ctx = canvas.getContext("2d"); // allows us to draw to the canvas
 let audioCtx; // lets us interact with the browser's audio
 let analyzer; // the audio analyzer!
 let data; // frequency data
+let rotation = 0;
+
 
 file.addEventListener("change", () => {
     if (!file.files.length) return;
@@ -23,7 +25,7 @@ audio.addEventListener("play", () => {
         analyzer.connect(audioCtx.destination); // send to your speakers
 
         analyzer.fftSize = 128; // scary fast fourier transform, the math that lets this happen
-        analyzer.smoothingTimeConstant = 0.25;
+        analyzer.smoothingTimeConstant = 0.5;
         
         data = new Uint8Array(analyzer.frequencyBinCount); // array of frequencies!
         
@@ -35,27 +37,24 @@ audio.addEventListener("play", () => {
 
 
 function draw() {
+    rotation = rotation ? rotation - 0.01 : 360
     analyzer.getByteFrequencyData(data);
     
     ctx.clearRect(0, 0, canvas.width, canvas.height); // clear any other rectangles
     
-    const barWidth = canvas.width / data.length; // define a bar width
+    const radius = canvas.width / data.length / 2;
 
     for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
-        const height = data[i];
-        ctx.fillStyle = `hsl(${128-height/2}, 90%, 60%)`;
-        ctx.fillRect(
-            i * barWidth,
-            canvas.height/2 - height/2,
-            barWidth,
-            height
-        ); // create one bar!
-        ctx.fillRect(
-            i * barWidth,
-            canvas.height/2 - height/2,
-            barWidth,
-            height
-        ); // create one bar!
+        const circumference = Math.PI * 2 / 256 * data[i] / 2
+        ctx.beginPath();
+
+        ctx.arc(canvas.width/2, canvas.height/2, (data.length-i)*radius, circumference - rotation, circumference* -1 - rotation);
+    
+        ctx.strokeStyle = `hsl(${256-data[i]}, 90%, 60%)`;
+        ctx.lineWidth = canvas.width/2/data.length;
+
+        ctx.stroke();
+
     }
     requestAnimationFrame(draw);
 }
