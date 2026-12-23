@@ -7,15 +7,20 @@
 </head>
 <body>
     <h1>Norcith's audio visualizer</h1>
-    <input type="file" id="file" accept="audio/*">
-    <br>
-    <audio id="audio" controls></audio>
-    <br>
-    <p style="display: inline;">Average color:</p>
-    <canvas style="display: inline;" id="color" width="30" height="30"></canvas>
-    <br>
-    <canvas id="canvas" width="800" height="700"></canvas>
-
+    <div class="box-columns">
+        <div>
+            <input type="file" id="file" accept="audio/*">
+            <br>
+            <audio id="audio" controls></audio>
+            <br>
+            <p style="display: inline;">Average color:</p>
+            <canvas style="display: inline;" id="color" width="30" height="30"></canvas>
+            <br>
+        </div>
+        <div>
+            <canvas width="700" height="700" id="canvas"></canvas>
+        </div>
+    </div>
     <script src="script.js"></script>
 </body>
 </html>

@@ -16,3 +16,9 @@ input {
 audio {
     margin:32px 0px;
 }
+
+.box-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 2rem;
+}
