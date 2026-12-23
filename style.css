@@ -6,11 +6,16 @@ body {
     font-size: x-large;
 }
 
-input {
+input, button {
     background-color: wheat;
     color:black;
     padding: 12px;
     border-radius: 16px;
+    border: dashed black 2px;
+}
+
+button {
+    border: solid gray 1px;
 }
 
 audio {
